@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if csrf_token %}
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  {% endif %}
+  <title>{% block title %}Quick Tunnel Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  {% if cloudflared_available is defined and not cloudflared_available %}
+  <div class="banner-warning" role="alert">
+    Warning: <code>cloudflared</code> binary was not found on PATH. Tunnels cannot be started until <code>cloudflared</code> is installed.
+  </div>
+  {% endif %}
+
+  {% block header %}
+  <header class="topbar">
+    <a href="/" class="topbar-brand">Quick Tunnel Dashboard</a>
+    <div class="topbar-actions">
+      {% if health %}
+      <span class="health-pill" title="{{ health.version or 'cloudflared missing' }}">
+        <span class="health-dot {% if not health.cloudflared %}missing{% endif %}"></span>
+        cloudflared {{ 'present' if health.cloudflared else 'absent' }} &middot; running {{ health.running_count }}/{{ health.max_tunnels }}
+      </span>
+      {% endif %}
+      <a href="/tunnels/new" class="btn btn-primary">New tunnel</a>
+      {% if csrf_token %}
+      <form method="post" action="/logout" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn">Logout</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+  {% endblock %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

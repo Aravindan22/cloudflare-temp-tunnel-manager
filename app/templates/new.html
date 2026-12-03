@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}New Tunnel - Quick Tunnel Dashboard{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <div class="card-header">
+    <h1 class="card-title">New Tunnel</h1>
+    <a href="/" class="btn btn-sm">Back</a>
+  </div>
+
+  <div id="form-error" class="alert alert-error hidden" role="alert"></div>
+
+  <form id="new-tunnel-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label for="name">Name</label>
+      <input id="name" name="name" type="text" class="form-control" maxlength="64" required placeholder="my-local-app">
+    </div>
+
+    <div class="form-group">
+      <label for="target_url">Target URL (localhost / 127.0.0.1 / ::1 with port)</label>
+      <input id="target_url" name="target_url" type="url" class="form-control mono" value="http://127.0.0.1:" required>
+    </div>
+
+    <div class="form-group">
+      <label for="ttl_seconds">TTL</label>
+      <select id="ttl_seconds" name="ttl_seconds" class="form-control">
+        <option value="1800">30 minutes</option>
+        <option value="3600">1 hour</option>
+        <option value="7200" selected>2 hours</option>
+        <option value="21600">6 hours</option>
+        <option value="43200">12 hours</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="notes">Notes (optional)</label>
+      <textarea id="notes" name="notes" class="form-control" rows="3" maxlength="500"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create &amp; Start Tunnel</button>
+  </form>
+</div>
+{% endblock %}

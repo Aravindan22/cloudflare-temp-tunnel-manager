@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+data/
+.secret_key
+.env
+
+# Unrelated sibling directories in workspace
+Kokkachi/
+TheBridge/
+kokkachi-pouch/

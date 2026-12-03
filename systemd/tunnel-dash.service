@@ -1,0 +1,15 @@
+[Unit]
+Description=Cloudflare Quick Tunnel Dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tunnel-dash
+EnvironmentFile=/etc/tunnel-dash.env
+ExecStart=/opt/tunnel-dash/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

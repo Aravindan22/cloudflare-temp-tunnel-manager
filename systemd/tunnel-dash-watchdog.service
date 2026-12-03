@@ -1,0 +1,16 @@
+[Unit]
+Description=Cloudflare Quick Tunnel Dashboard Watchdog
+After=network-online.target tunnel-dash.service
+Wants=network-online.target tunnel-dash.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+EnvironmentFile=/etc/tunnel-dash.env
+ExecStart=/usr/local/bin/tunnel-dash-watchdog.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tunnel.name }} - Quick Tunnel Dashboard{% endblock %}
+
+{% block content %}
+<div id="tunnel-detail" class="card">
+  <div class="card-header">
+    <div>
+      <h1 class="card-title">{{ tunnel.name }}</h1>
+      <div class="text-muted mono">{{ tunnel.id }}</div>
+    </div>
+    <div class="actions-cell">
+      {% if tunnel.actual_state in ['stopped', 'error'] %}
+      <button type="button" class="btn btn-sm js-start-btn" data-id="{{ tunnel.id }}">Start</button>
+      {% else %}
+      <button type="button" class="btn btn-sm js-stop-btn" data-id="{{ tunnel.id }}">Stop</button>
+      {% endif %}
+      <button type="button" class="btn btn-sm btn-danger js-delete-btn" data-id="{{ tunnel.id }}" data-name="{{ tunnel.name }}">Delete</button>
+      <a href="/" class="btn btn-sm">Back</a>
+    </div>
+  </div>
+
+  <div class="detail-meta">
+    <div>
+      <span class="text-muted">State:</span>
+      <span class="badge badge-{{ tunnel.actual_state }}">{{ tunnel.actual_state }}</span>
+    </div>
+    <div>
+      <span class="text-muted">Public URL:</span>
+      {% if tunnel.public_url %}
+      <a href="{{ tunnel.public_url }}" target="_blank" rel="noopener noreferrer" class="mono">{{ tunnel.public_url }}</a>
+      <button type="button" class="btn btn-sm js-copy-btn" data-copy="{{ tunnel.public_url }}">Copy</button>
+      {% else %}
+      <span class="text-muted">—</span>
+      {% endif %}
+    </div>
+    <div>
+      <span class="text-muted">Expires in:</span>
+      <span class="js-countdown mono" data-expires-at="{{ tunnel.expires_at }}">{{ tunnel.expires_at }}</span>
+      <button type="button" id="extend-1h-btn" class="btn btn-sm" data-id="{{ tunnel.id }}" data-expires-at="{{ tunnel.expires_at }}">Extend 1h</button>
+    </div>
+  </div>
+
+  {% if tunnel.last_error %}
+  <div class="alert alert-error" role="alert">Last error: {{ tunnel.last_error }}</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Edit Tunnel</h2>
+  </div>
+  <div id="edit-error" class="alert alert-error hidden" role="alert"></div>
+  <div id="retarget-warning" class="alert alert-warning hidden" role="alert">
+    Changing target_url: saving will restart the tunnel and assign a new public URL.
+  </div>
+
+  <form id="edit-tunnel-form" data-id="{{ tunnel.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label for="edit-name">Name</label>
+      <input id="edit-name" name="name" type="text" class="form-control" maxlength="64" value="{{ tunnel.name }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="edit-target-url">Target URL</label>
+      <input id="edit-target-url" name="target_url" type="url" class="form-control mono" value="{{ tunnel.target_url }}" data-original="{{ tunnel.target_url }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="edit-expires-at">Expires At (ISO8601 UTC)</label>
+      <input id="edit-expires-at" name="expires_at" type="text" class="form-control mono" value="{{ tunnel.expires_at }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="edit-notes">Notes</label>
+      <textarea id="edit-notes" name="notes" class="form-control" rows="2" maxlength="500">{{ tunnel.notes or '' }}</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Logs (auto-refresh 2s)</h2>
+  </div>
+  <pre id="log-tail-pane" class="log-pane" data-tunnel-id="{{ tunnel.id }}">Loading logs...</pre>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">URL History</h2>
+  </div>
+  {% if history %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Public URL</th>
+          <th>Started At</th>
+          <th>Stopped At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td class="mono">{{ h.public_url }}</td>
+          <td class="mono">{{ h.started_at }}</td>
+          <td class="mono">{{ h.stopped_at or 'active' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted">No URL history recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

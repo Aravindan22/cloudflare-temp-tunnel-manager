@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Quick Tunnel Dashboard{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+  <div class="card login-card">
+    <div class="card-header">
+      <h1 class="card-title">Quick Tunnel Dashboard</h1>
+    </div>
+    {% if error %}
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token or '' }}">
+      <div class="form-group">
+        <label for="password">Dashboard Password</label>
+        <input id="password" name="password" type="password" class="form-control" required autofocus>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Sign in</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

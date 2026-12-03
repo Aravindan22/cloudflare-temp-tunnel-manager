@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Tunnels - Quick Tunnel Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h1 class="card-title">Tunnels</h1>
+    <a href="/tunnels/new" class="btn btn-primary btn-sm">New tunnel</a>
+  </div>
+
+  {% if tunnels %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Target</th>
+          <th>Public URL</th>
+          <th>State</th>
+          <th>Expires In</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tunnels %}
+        <tr>
+          <td>
+            <a href="/tunnels/{{ t.id }}"><strong>{{ t.name }}</strong></a>
+            {% if t.last_error %}
+            <div class="text-muted">{{ t.last_error }}</div>
+            {% endif %}
+          </td>
+          <td class="mono">{{ t.target_url }}</td>
+          <td>
+            {% if t.public_url %}
+            <div class="url-cell">
+              <a href="{{ t.public_url }}" target="_blank" rel="noopener noreferrer" class="mono">{{ t.public_url }}</a>
+              <button type="button" class="btn btn-sm js-copy-btn" data-copy="{{ t.public_url }}">Copy</button>
+            </div>
+            {% else %}
+            <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge badge-{{ t.actual_state }}">{{ t.actual_state }}</span>
+          </td>
+          <td>
+            <span class="js-countdown mono" data-expires-at="{{ t.expires_at }}">{{ t.expires_at }}</span>
+          </td>
+          <td>
+            <div class="actions-cell">
+              {% if t.actual_state in ['stopped', 'error'] %}
+              <button type="button" class="btn btn-sm js-start-btn" data-id="{{ t.id }}">Start</button>
+              {% else %}
+              <button type="button" class="btn btn-sm js-stop-btn" data-id="{{ t.id }}">Stop</button>
+              {% endif %}
+              <a href="/tunnels/{{ t.id }}" class="btn btn-sm">Edit</a>
+              <button type="button" class="btn btn-sm btn-danger js-delete-btn" data-id="{{ t.id }}" data-name="{{ t.name }}">Delete</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No tunnels configured yet. Create one to expose a local port via Cloudflare Quick Tunnel.</p>
+    <p>Equivalent CLI command:</p>
+    <pre>cloudflared tunnel --url &lt;target_url&gt; --no-autoupdate --logfile &lt;log_path&gt; --output json</pre>
+    <div style="margin-top:1rem;">
+      <a href="/tunnels/new" class="btn btn-primary">New tunnel</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">OS Cloudflared Processes</h2>
+    <button type="button" id="fetch-os-btn" class="btn btn-sm">Fetch from OS</button>
+  </div>
+  <div id="os-processes-body">
+    <p class="text-muted">Click "Fetch from OS" to scan running cloudflared processes.</p>
+  </div>
+</div>
+{% endblock %}
