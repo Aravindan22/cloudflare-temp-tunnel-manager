@@ -287,6 +287,14 @@ async def api_start_tunnel(
             detail=f"Tunnel is already {tunnel['actual_state']}",
         )
 
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if tunnel["expires_at"] <= now_iso:
+        new_expires_at = (
+            datetime.now(timezone.utc)
+            + timedelta(seconds=settings.default_ttl_seconds)
+        ).strftime("%Y-%m-%dT%H:%M:%SZ")
+        update_tunnel(settings.db_path, tunnel_id, expires_at=new_expires_at)
+
     try:
         updated = await pm.start_tunnel(
             tunnel_id, tunnel["target_url"], tunnel["log_path"]

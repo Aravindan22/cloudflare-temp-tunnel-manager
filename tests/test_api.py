@@ -10,7 +10,14 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app.config import Settings
-from app.db import create_tunnel, get_conn, get_tunnel, init_db, list_audit_events
+from app.db import (
+    create_tunnel,
+    get_conn,
+    get_tunnel,
+    init_db,
+    list_audit_events,
+    update_tunnel,
+)
 from app.main import create_app
 from tests.conftest import FakeProcessManager, extract_csrf_from_html
 
@@ -267,3 +274,29 @@ class TestOsProcessesEndpoint:
         assert resp.status_code == 200
         assert resp.json() == {"processes": sample}
         mock_scan.assert_called_once()
+
+
+    def test_start_expired_tunnel_refreshes_expires_at(
+        self, authed_client, test_settings
+    ) -> None:
+        client, csrf = authed_client
+        headers = {"X-CSRF-Token": csrf}
+
+        create_resp = client.post(
+            "/api/tunnels",
+            json={"name": "restarted-expired", "target_url": "http://127.0.0.1:8123"},
+            headers=headers,
+        )
+        assert create_resp.status_code == 201
+        tid = create_resp.json()["id"]
+
+        stop_resp = client.post(f"/api/tunnels/{tid}/stop", headers=headers)
+        assert stop_resp.status_code == 200
+
+        update_tunnel(
+            test_settings.db_path, tid, expires_at="2020-01-01T00:00:00Z"
+        )
+
+        start_resp = client.post(f"/api/tunnels/{tid}/start", headers=headers)
+        assert start_resp.status_code == 200
+        assert start_resp.json()["expires_at"] > "2020-01-01T00:00:00Z"
